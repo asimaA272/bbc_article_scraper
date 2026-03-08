@@ -2,26 +2,35 @@ import requests
 from bs4 import BeautifulSoup
 
 # BBC article link
-url = "https://www.bbc.com/news/articles/clygpxq41l3o"
+url = "https://www.bbc.com/news/articles/clygpxq4113o"
 
-# Request website
 response = requests.get(url)
 
-# Parse HTML
-soup = BeautifulSoup(response.text, "html.parser")
+if response.status_code == 200:
 
-# Get title
-title = soup.find("h1").get_text()
+    soup = BeautifulSoup(response.text, "html.parser")
 
-# Get article paragraphs
-paragraphs = soup.find_all("p")
+    # Get title safely
+    title_tag = soup.find("h1")
 
-article = ""
-for p in paragraphs:
-    article += p.get_text() + "\n"
+    if title_tag:
+        title = title_tag.get_text()
+    else:
+        title = "Title not found"
 
-print("TITLE:")
-print(title)
+    # Get article paragraphs
+    paragraphs = soup.select("article p")
 
-print("\nARTICLE:\n")
-print(article)
+    article = ""
+
+    for p in paragraphs:
+        article += p.get_text() + "\n"
+
+    print("TITLE:")
+    print(title)
+
+    print("\nARTICLE:\n")
+    print(article)
+
+else:
+    print("Failed to load page")
